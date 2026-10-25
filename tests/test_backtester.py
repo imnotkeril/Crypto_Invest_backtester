@@ -183,7 +183,7 @@ def test_main_success_writes_csv_in_results(tmp_path, monkeypatch):
 @pytest.mark.parametrize("name,expected", [
     ("demo_portfolio", "demo_portfolio"),
     ("../x", "_x"),
-    ("a/b\c:d", "a_b_c_d"),
+    ("a/b\\c:d", "a_b_c_d"),
     ("...", "portfolio"),
     ("", "portfolio"),
 ])
