@@ -14,26 +14,42 @@ Non-goals: live trading or any order placement, other exchanges, intraday data, 
 
 ## 4. Features and acceptance criteria
 ### F1 Config run (P1)
-- Given `config.example.json` and network, `python crypto_backtester.py --config config.json` exits 0 and writes `results/backtest_<safe name>_<ts>.csv`.
-- Given missing config field, exit 1 with a readable message.
+Behaviour: `--config` JSON -> portfolio -> backtest -> console summary + CSV.
+- [x] AC1.1 Given config.example.json and network, When `python crypto_backtester.py --config config.json`, Then exit 0 and `results/backtest_<safe name>_<ts>.csv` exists.
+- [x] AC1.2 Given a config missing a required field, When run, Then exit 1 with a readable message and no CSV.
 ### F2 Zone accumulation (P1)
-- Each zone has 5 equal levels; each level buys once, amount = 20% of zone allocation, price = level price when daily low <= level. (tests/test_backtester.py)
+- [x] AC2.1 Given a zone, Then it has 5 equal levels and each level buys at most once with 20% of the zone allocation (tests/test_backtester.py, tests/test_qa_extra.py).
+- [x] AC2.2 Given price above all zones, Then no trades.
 ### F3 Take profit and stops (P1)
-- TP1..n sell 20% of remaining once each; stop-loss after TP3 at average price; closes the position fully. (tests)
+- [x] AC3.1 Given TP percent targets, When the daily high reaches the target, Then 20% of the remaining position sells once per TP.
+- [x] AC3.2 Given 3 TPs hit, When close <= average price, Then the remaining position is sold and quantity is 0 (never negative).
 ### F4 Data failure (P1)
-- Unknown ticker or API failure: exit 1, no CSV. (tests, live run)
+- [x] AC4.1 Given unknown ticker or API failure, When run, Then exit 1 and no CSV.
+- [x] AC4.2 Given an unsafe portfolio name (`../x`), Then the CSV is still written inside `results/`.
+### F5 Trustworthy results (P2, NOT met)
+- [ ] AC5.1 Given any run, Then no decision uses data from after its bar (fails: ATH TP and MA200 stop, REVIEW R-01/R-02).
+- [ ] AC5.2 Given a run, Then fees/slippage are applied and profit is marked to market (REVIEW R-04/R-06).
 
 ## 5. Data
 Binance public REST `/api/v3/klines` 1d, no key, no stored data. Terms: public market data endpoint; no redistribution intended. Hold-out: none defined (limitation, see REVIEW).
 
-## 6. Modules
-None.
+## 6. Modules (from `modules/`)
+| Module | Depth | Why | Requires |
+|---|---|---|---|
+| none | - | research CLI, no accounts/payments | - |
+Modules not chosen: auth no, payments no, db no, notifications no, background-jobs no, legal-compliance no.
 
 ## 7. Design direction
 No UI; console output with emoji.
 
 ## 8. Constraints and risks
-Fills at level price (optimistic), no fees/slippage, ATH/structural-low use the whole period (lookahead), "Realized profit" counts open position as loss. Details: `docs/REVIEW.md`. Disclaimer: educational, not financial advice.
+| Risk / constraint | Impact | Mitigation |
+|---|---|---|
+| Lookahead (ATH, MA200 low), optimistic fills, no costs | results unreliable | documented in REVIEW; fix = F5 |
+| Binance public API only | no data = exit 1 | AC4.1 |
+| Educational, not financial advice | - | README disclaimer |
+
+Details: Fills at level price (optimistic), no fees/slippage, ATH/structural-low use the whole period (lookahead), "Realized profit" counts open position as loss. Details: `docs/REVIEW.md`. Disclaimer: educational, not financial advice.
 
 ## 9. Assumptions
 Default period 2022-04-01..2025-09-01 (hard-coded); daily bars; long-only, no leverage.
