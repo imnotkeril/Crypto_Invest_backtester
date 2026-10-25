@@ -8,7 +8,7 @@ Verdict: **RED** — suite is green (0 failed, 0 skipped) but 7 open defects are
 |---|---|---|---|---|
 | Buy fills, 20% sizing, once-per-level (`_check_buy_conditions`, `Position.buy_at_level`) | A | sizes money | existing 4 + 150 seeded property runs + golden (hand-computed 5-level buy) + 2-zone allocation golden | pass; gap-fill optimism QA-2 (xfail) |
 | TP / PnL accounting (`sell_tp_percentage`, `get_statistics`) | A | PnL | property (invested = sum buys, qty >= 0, sold <= bought, amount = price*qty, derived cash >= 0, stats agree with log), golden TP revenue 400.00 / realized -600.00 | pass; ATH look-ahead QA-1, free_cash QA-7 (xfail) |
-| Stop-loss (breakeven after TP3, trailing after TP4) | A | closes position | existing 1 + not-active-before-TP3, fills-at-close qty = 0.8^3, TP4 arms trailing, property "stop-out flattens" | pass |
+| Stop-loss (breakeven after TP3; "trailing" after TP4 is a static level) | A | closes position | existing 1 + not-active-before-TP3, fills-at-close qty = 0.8^3, TP4 arms static stop, property "stop-out flattens" | pass |
 | CSV write / safe_filename / results dir | A (data write) | file path from user input | existing 3 + header-only CSV, round-trip vs trade log, no CSV on failure (bad data, 2nd asset missing) | pass |
 | Config parsing (`PortfolioFactory`, `load_config`, `main` exit codes) | B | user input | 9 bad-config cases + missing file + zero assets + non-tty -> exit 1; explicit levels honoured | pass; missing validation QA-3..6 (xfail) |
 | Binance adapter + DataProvider cache | B | external data | offline fake session: pagination 1000+250, sort/unique, HTTP error, exception, bad date, cache hit | pass |
@@ -33,16 +33,16 @@ hypothesis is not installed (and no installs were made); the property tests use 
 Reproduction: committed reference (audit 2026-10-24) is 13 trades / 9 buy / 4 sell / ROI 99.55%; today's clean-checkout run gives the identical 13/9/4 and 99.55%, diff = 0. Binance data can drift, so this is a same-day-ish match, not a guarantee. Note the 4th sell (ATH TP) price 124474.00 is the maximum high of the whole sample, which is the QA-1 look-ahead showing up in the headline.
 
 ## 3. Acceptance criteria
-No `docs/SPEC.md` exists (single-file tool; AC taken from README/CLAUDE.md/audit).
+AC ids follow `docs/SPEC.md` (reverse-engineered, written after this QA run; mapping below).
 | AC | How verified | Result |
 |---|---|---|
-| Zone = 5 equal levels, buy 20% of zone allocation once per level | `test_zone_levels_five_equal_steps`, `test_buys_each_touched_level_once_at_20_percent`, property test | pass |
-| Percent / ATH / trailing TP, each fires once | existing TP tests, golden TP, `test_golden_ath_tp_floor_and_trailing_inf` | pass |
-| Breakeven stop after TP3, trailing stop after TP4 | stop-loss tests | pass |
-| Missing/empty data -> exit 1, no CSV | `test_main_returns_nonzero_when_data_unavailable`, 2nd-asset-missing test | pass |
-| Bad config -> exit 1 with message | 9 parametrized cases + missing file | pass |
-| CSV name sanitised, written in `results/` | `test_main_success_writes_csv_in_results`, `test_safe_filename` | pass |
-| `--config` run reproduces 13 trades | clean-checkout live run | pass |
+| AC2.1 Zone = 5 equal levels, buy 20% of zone allocation once per level | `test_zone_levels_five_equal_steps`, `test_buys_each_touched_level_once_at_20_percent`, property test | pass |
+| AC3.1 Percent / ATH TP, each fires once (trailing TP never fires, see REVIEW R-05) | existing TP tests, golden TP, `test_golden_ath_tp_floor_and_trailing_inf` | pass |
+| AC3.2 Breakeven stop after TP3 closes position (stop after TP4 is static, not trailing, REVIEW R-05) | stop-loss tests | pass (breakeven); trailing = limitation |
+| AC4.1 Missing/empty data -> exit 1, no CSV | `test_main_returns_nonzero_when_data_unavailable`, 2nd-asset-missing test | pass |
+| AC1.2 Bad config -> exit 1 with message | 9 parametrized cases + missing file | pass |
+| AC4.2 CSV name sanitised, written in `results/` | `test_main_success_writes_csv_in_results`, `test_safe_filename` | pass |
+| AC1.1 `--config` run reproduces 13 trades | clean-checkout live run | pass |
 | No network in tests | all Binance access monkeypatched / fake session | pass |
 
 ## 4. Browser pass

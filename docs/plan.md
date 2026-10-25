@@ -91,7 +91,7 @@ Legend: `[ ]` open · `[x]` done · `[!]` blocked.
   layer: backend · tier: A · owner: quant-research · model: opus
   owns: crypto_backtester.py
   depends: T11
-  uses: skill:test-driven-development
+  uses: skill:test-driven-development, mcp:context7
   check: `.venv/Scripts/python.exe -m pytest tests -q`
   done: AC5.1, AC5.2 met; strict xfails flip to pass.
 - [x] T13 QA - QA.md verdict RED (7 defects pinned)
@@ -115,6 +115,15 @@ Legend: `[ ]` open · `[x]` done · `[!]` blocked.
   uses: none
   check: `test -f docs/REPORT.md`
   done: verdict traceable to SPEC criteria.
+
+T12 sub-items (tick one by one; each flips its strict xfail in tests/test_qa_extra.py):
+* T12a open: R-01 ATH target without future data
+* T12b open: R-02 MA200 structural low without future data
+* T12c open: R-03 buy fill min(level, open)
+* T12d open: R-04 mark-to-market profit/ROI (owner decides metric)
+* T12e open: R-05 trailing TP/stop real or removed from README
+* T12f open: R-06 fees/slippage
+* T12g open: R-07..R-13 and QA-3..QA-7 input validation, UTC dates, free_cash
 
 ## Traceability
 | SPEC feature / AC | Tasks |

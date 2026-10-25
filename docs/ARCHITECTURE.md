@@ -43,7 +43,9 @@ Offline pytest with synthetic frames and monkeypatched `BinanceAPI`. Network onl
 | Same-bar / optimistic fills | `_check_buy_conditions` fills at level price | recorded limitation (REVIEW R-03), fix proposed |
 | Whole-sample ATH / MA200 (lookahead) | `structural_high`, `get_structural_low_ma200` | recorded P0 (REVIEW R-01/R-02), fix outside adopt scope |
 | No costs, no hold-out, no trial count | whole engine | recorded limitation; research log counts trials |
+| Timezone: dates in host local time, not UTC | `BinanceAPI.get_historical_data` | recorded limitation (REVIEW R-11) |
 | Survivorship | only coins listed today | recorded limitation |
 
 ## 11. ADRs
+ADR-1 (own simple daily engine, not vectorbt/nautilus) and ADR-2 (plain pip + requirements.txt instead of the router default uv/pyright/pydantic/hypothesis: adopted legacy project, no pyproject; owner to confirm) are recorded in `docs/DECISIONS.md`.
 ADR-1 vectorized/own simple daily engine instead of vectorbt/nautilus: single-file prototype, no live trading planned. See `docs/DECISIONS.md`.
